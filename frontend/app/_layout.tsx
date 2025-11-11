@@ -1,33 +1,23 @@
-import { Slot, useRouter, useRootNavigation, useRootNavigationState } from 'expo-router';
-import { useEffect, useRef } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import 'react-native-reanimated';
+
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function RootLayout() {
-  const router = useRouter();
-  const rootNav = useRootNavigation();
-  const navState = useRootNavigationState();
-  const didRedirect = useRef(false);
+  const colorScheme = useColorScheme();
 
-  useEffect(() => {
-    // 1️⃣ Wait for the root navigator to exist
-    if (!rootNav || !navState?.key) return;
-    // 2️⃣ Prevent multiple redirects
-    if (didRedirect.current) return;
-    didRedirect.current = true;
-    // 3️⃣ Small timeout to ensure mount completion
-    const timer = setTimeout(() => router.replace('/welcome'), 50);
-    return () => clearTimeout(timer);
-  }, [rootNav, navState?.key]);
+  return (
+    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+      <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
 
-  // Show a loader until navigation is ready
-  if (!navState?.key) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#001F3F" />
-      </View>
-    );
-  }
-
-  return <Slot />;
+        <Stack.Screen name="HomeScreen" options={{ headerShown: false }} />
+        <Stack.Screen name="SemesterScreen" options={{ headerShown: false }} />
+        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+      </Stack>
+      <StatusBar style="auto" />
+    </ThemeProvider>
+  );
 }
-
